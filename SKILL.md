@@ -40,7 +40,7 @@ start the watcher again.
      Anything that sends, deletes or changes something still needs the user's OK unless they already
      gave it for exactly this. Then restart the watcher, unless the user said to stop after this.
 - `TIMEOUT`: run the same command again in the background, silently.
-- `AUTH_ERROR`: stop. Tell the user to do the setup below. Don't retry in a loop.
+- `AUTH_ERROR`: stop. Tell the user the message and to do the setup below. Don't retry in a loop.
 - `ERROR` / other non-zero exit: tell the user the last line and stop.
 
 The first run for a query records what already matches, and only mail arriving after that wakes
@@ -53,10 +53,15 @@ To stop watching, stop the background task (TaskStop / kill the process).
 
 ## One-time setup (the user does this)
 
-1. Google Cloud console → a project → enable **Gmail API** → OAuth consent screen (Internal for a
-   Workspace account; External + add yourself as a test user for a personal Gmail) → Credentials →
-   **Create OAuth client ID → Desktop app** → download the JSON.
-2. Save it as `~/.claude/email-watch/client_secret.json`.
-3. In a terminal: `python3 ~/.claude/skills/email-watch/watch_email.py auth` and sign in in the browser.
-   It asks only for read-only Gmail access (`gmail.readonly`) and saves a refresh token to
-   `~/.claude/email-watch/token.json` (readable only by you).
+Signing in is the user's job: never ask for, type, or handle their password or app password.
+
+**Recommended: IMAP with an app password** (no Google Cloud needed)
+1. 2-Step Verification on, then create an app password at https://myaccount.google.com/apppasswords.
+2. In their own terminal: `python3 ~/.claude/skills/email-watch/watch_email.py setup-imap`
+   (asks for the Gmail address and the app password, checks the login, saves
+   `~/.claude/email-watch/imap.json`, readable only by them).
+
+**Alternative: Google Cloud OAuth** (read-only access; for accounts where app passwords are blocked)
+See the README. Ends with `python3 ~/.claude/skills/email-watch/watch_email.py auth`.
+
+The script uses IMAP if `imap.json` exists, otherwise the OAuth token. Force one with `--backend imap|api`.
